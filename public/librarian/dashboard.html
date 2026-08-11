@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Librarian Portal — Libtrack</title>
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="../assets/image/icp.png" alt="ICP logo">
+        <div><strong>Libtrack</strong><span>Librarian Portal</span></div>
+      </div>
+      <nav>
+        <button class="nav-item active" data-view="overview" type="button">Overview</button>
+        <button class="nav-item" data-view="books" type="button">Book Management</button>
+        <button class="nav-item" data-view="borrowings" type="button">Borrowing Records</button>
+        <button class="nav-item" data-view="students" type="button">Student Accounts</button>
+        <a class="nav-item" href="/">Homepage</a>
+      </nav>
+      <button id="logoutButton" class="logout" type="button">Log out</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">Immaculate Conception Polytechnic</p><h1 id="pageTitle">Library overview</h1></div>
+        <div class="user-chip"><div id="avatar" class="avatar">L</div><div><strong id="userName">Librarian</strong><span>Administrator</span></div></div>
+      </header>
+
+      <section id="overviewView" class="view active">
+        <div id="statsGrid" class="stats-grid"></div>
+        <div class="panel-grid">
+          <article class="panel">
+            <div class="panel-head"><div><p class="eyebrow">Inventory</p><h2>Availability by category</h2></div><button class="text-button" data-open-view="books" type="button">Manage books</button></div>
+            <div id="availabilitySummary" class="availability"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><p class="eyebrow">Attention</p><h2>Overdue items</h2></div><button class="text-button" data-open-view="borrowings" type="button">View records</button></div>
+            <div id="overduePreview" class="compact-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="booksView" class="view">
+        <div class="toolbar">
+          <input id="bookSearch" type="search" placeholder="Search title, author, accession number...">
+          <select id="bookCategoryFilter"><option value="">All categories</option></select>
+          <button id="addBookButton" class="primary" type="button">+ Add book</button>
+        </div>
+        <article class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Book</th><th>Accession</th><th>Category</th><th>Copies</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="booksTableBody"></tbody>
+            </table>
+          </div>
+          <div id="booksEmpty" class="empty hidden">No books match your search.</div>
+        </article>
+      </section>
+
+      <section id="borrowingsView" class="view">
+        <div class="toolbar four">
+          <input id="borrowingSearch" type="search" placeholder="Search student, section, title...">
+          <select id="borrowingStatusFilter">
+            <option value="all">All records</option>
+            <option value="borrowed">Currently borrowed</option>
+            <option value="overdue">Overdue</option>
+            <option value="returned">Returned</option>
+          </select>
+          <select id="borrowingCategoryFilter"><option value="">All categories</option></select>
+          <button id="newCheckoutButton" class="primary" type="button">+ New checkout</button>
+        </div>
+        <article class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Borrower</th><th>Book</th><th>Borrowed</th><th>Due date</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="borrowingsTableBody"></tbody>
+            </table>
+          </div>
+          <div id="borrowingsEmpty" class="empty hidden">No borrowing records found.</div>
+        </article>
+      </section>
+
+      <section id="studentsView" class="view">
+        <div class="toolbar two">
+          <input id="studentSearch" type="search" placeholder="Search name, username, student number, section...">
+          <button id="addStudentButton" class="primary" type="button">+ Add student</button>
+        </div>
+        <article class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>Username</th><th>Student number</th><th>Section</th><th>Borrowings</th><th>Actions</th></tr></thead>
+              <tbody id="studentsTableBody"></tbody>
+            </table>
+          </div>
+          <div id="studentsEmpty" class="empty hidden">No student accounts found.</div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div id="bookModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head"><div><p class="eyebrow">Inventory form</p><h2 id="bookModalTitle">Add book</h2></div><button class="icon-button close-modal" data-modal="bookModal" type="button">×</button></div>
+      <form id="bookForm" class="form-stack">
+        <input id="bookId" type="hidden">
+        <label>Accession number<input id="accessionNumber" required maxlength="50" placeholder="e.g. ICP-2026-001"></label>
+        <label>Book title<input id="bookTitle" required maxlength="200"></label>
+        <div class="form-grid">
+          <label>Author<input id="bookAuthor" maxlength="150"></label>
+          <label>Category<input id="bookCategory" required maxlength="80"></label>
+        </div>
+        <label>Total copies<input id="totalCopies" type="number" min="1" step="1" required value="1"></label>
+        <p id="bookFormMessage" class="message"></p>
+        <div class="modal-actions"><button class="secondary close-modal" data-modal="bookModal" type="button">Cancel</button><button class="primary" type="submit">Save book</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="studentModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head"><div><p class="eyebrow">Account form</p><h2 id="studentModalTitle">Add student</h2></div><button class="icon-button close-modal" data-modal="studentModal" type="button">×</button></div>
+      <form id="studentForm" class="form-stack">
+        <input id="studentId" type="hidden">
+        <label>Full name<input id="studentFullName" required maxlength="120"></label>
+        <div class="form-grid">
+          <label>Student number<input id="studentNumber" required maxlength="50"></label>
+          <label>Section<input id="studentSection" required maxlength="80"></label>
+        </div>
+        <div class="form-grid">
+          <label>Username<input id="studentUsername" required maxlength="50"></label>
+          <label><span id="passwordLabel">Password</span><input id="studentPassword" type="password" minlength="6" autocomplete="new-password"></label>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:12px">When editing, leave the password blank to keep the current password.</p>
+        <p id="studentFormMessage" class="message"></p>
+        <div class="modal-actions"><button class="secondary close-modal" data-modal="studentModal" type="button">Cancel</button><button class="primary" type="submit">Save student</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="checkoutModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head"><div><p class="eyebrow">Borrowing transaction</p><h2>New checkout</h2></div><button class="icon-button close-modal" data-modal="checkoutModal" type="button">×</button></div>
+      <form id="checkoutForm" class="form-stack">
+        <label>Student<select id="checkoutStudent" required><option value="">Select a student</option></select></label>
+        <label>Available book<select id="checkoutBook" required><option value="">Select a book</option></select></label>
+        <label>Borrow date<input id="checkoutDate" type="date" required></label>
+        <p id="checkoutFormMessage" class="message"></p>
+        <div class="modal-actions"><button class="secondary close-modal" data-modal="checkoutModal" type="button">Cancel</button><button class="primary" type="submit">Save checkout</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="../shared.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
